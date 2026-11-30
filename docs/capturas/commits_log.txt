@@ -1,0 +1,9 @@
+* 4d39957 2026-11-29 Jhordan Sullca Avalos feat: actualiza la implementacion y evidencias verificadas
+* 39fb7d0 2026-11-29 Jhordan Sullca Avalos docs: README y capturas
+* 67c5963 2026-11-29 Jhordan Sullca Avalos feat(frontend): ruta protegida y cierre de sesion
+* bbff4aa 2026-11-29 Jhordan Sullca Avalos feat(frontend): proyecto React con login y rutas
+* d47ca82 2026-11-29 Jhordan Sullca Avalos feat(postman): coleccion de pruebas
+* 30040a8 2026-11-29 Jhordan Sullca Avalos feat(backend): endpoints de token y CORS
+* b641b11 2026-11-29 Jhordan Sullca Avalos feat(backend): vistas publico y privado
+* 11d3ae3 2026-11-29 Jhordan Sullca Avalos feat(backend): proyecto Django con app api y JWT
+* 335c1d6 2026-11-29 Jhordan Sullca Avalos chore: estructura inicial y .gitignore
