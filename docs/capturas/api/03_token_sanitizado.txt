@@ -1,0 +1,13 @@
+HTTP/1.1 200 OK
+Date: Mon, 30 Nov 2026 04:26:20 GMT
+Server: WSGIServer CPython/3.15.2
+Content-Type: application/json
+Vary: Accept, origin
+Allow: POST, OPTIONS
+X-Frame-Options: DENY
+Content-Length: 489
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+{"refresh": "eyJhbGciOiJIUzI1NiIs\u2026", "access": "eyJhbGciOiJIUzI1NiIs\u2026"}

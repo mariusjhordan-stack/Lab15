@@ -1,78 +1,40 @@
-import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useState } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
-/** Pantalla de inicio de sesión con usuario y contraseña. */
 export default function LoginPage() {
-  const { isAuthenticated, login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const { isAuthenticated, login } = useAuth()
+  const [usuario, setUsuario] = useState('')
+  const [contraseña, setContraseña] = useState('')
+  const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(false)
+  const navigate = useNavigate()
+  const location = useLocation()
+  if (isAuthenticated) return <Navigate to="/privado" replace />
 
-  if (isAuthenticated) {
-    return <Navigate to="/privado" replace />;
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setError('')
+    setCargando(true)
+    try {
+      await login(usuario, contraseña)
+      navigate(location.state?.from?.pathname ?? '/privado', { replace: true })
+    } catch {
+      setError('Usuario o contraseña incorrectos')
+    } finally {
+      setCargando(false)
+    }
   }
 
-  const from = location.state?.from?.pathname || '/privado';
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-    try {
-      await login(username, password);
-      navigate(from, { replace: true });
-    } catch {
-      setError('Usuario o contraseña incorrectos');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <main className="page-wrapper">
-      <section className="card">
-        <span className="badge">Lab 15 · Seguridad con JWT</span>
-        <h1>Iniciar sesión</h1>
-        <p className="subtitle">Ingresa tus credenciales para acceder al área privada.</p>
-
-        {error && <div className="error-box" role="alert">{error}</div>}
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="username">Usuario</label>
-            <input
-              id="username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Ej. demo"
-              required
-              autoComplete="username"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="password">Contraseña</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              required
-              autoComplete="current-password"
-            />
-          </div>
-
-          <button className="btn" type="submit" disabled={loading}>
-            {loading ? 'Verificando...' : 'Ingresar'}
-          </button>
-        </form>
-      </section>
-    </main>
-  );
+  return <main className="auth-shell"><section className="card login-card">
+    <span className="eyebrow">TECSUP · DESARROLLO EMPRESARIAL</span>
+    <h1>Lab 15 · Seguridad con JWT</h1>
+    <p className="muted">Inicia sesión para acceder al área protegida.</p>
+    <form onSubmit={handleSubmit}>
+      <label>Usuario<input autoComplete="username" value={usuario} onChange={e => setUsuario(e.target.value)} required /></label>
+      <label>Contraseña<input type="password" autoComplete="current-password" value={contraseña} onChange={e => setContraseña(e.target.value)} required /></label>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button disabled={cargando}>{cargando ? 'Ingresando…' : 'Iniciar sesión'}</button>
+    </form>
+  </section></main>
 }

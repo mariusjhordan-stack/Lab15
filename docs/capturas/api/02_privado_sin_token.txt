@@ -1,0 +1,14 @@
+HTTP/1.1 401 Unauthorized
+Date: Mon, 30 Nov 2026 04:26:19 GMT
+Server: WSGIServer CPython/3.15.2
+Content-Type: application/json
+WWW-Authenticate: Bearer realm="api"
+Vary: Accept, origin
+Allow: OPTIONS, GET
+X-Frame-Options: DENY
+Content-Length: 58
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+{"detail":"Authentication credentials were not provided."}

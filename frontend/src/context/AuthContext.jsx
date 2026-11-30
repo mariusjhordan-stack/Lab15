@@ -1,47 +1,33 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import {
-  ACCESS_KEY,
-  getAccessToken,
-  isTokenValid,
-  login as loginService,
-  logout as logoutService,
-} from '../services/authService';
+import { createContext, useContext, useCallback, useEffect, useMemo, useState } from 'react'
+import { isTokenValid, login as requestLogin, logout as clearTokens } from '../services/authService'
 
-const AuthContext = createContext(null);
+const AuthContext = createContext(null)
 
-/** Proveedor de estado de autenticación sincronizado entre pestañas. */
 export function AuthProvider({ children }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(() =>
-    isTokenValid(getAccessToken())
-  );
+  const [isAuthenticated, setIsAuthenticated] = useState(() => isTokenValid(localStorage.getItem('access_token') ?? ''))
+
+  const login = useCallback(async (usuario, contraseña) => {
+    await requestLogin(usuario, contraseña)
+    setIsAuthenticated(true)
+  }, [])
+
+  const logout = useCallback(() => {
+    clearTokens()
+    setIsAuthenticated(false)
+    window.dispatchEvent(new Event('storage'))
+  }, [])
 
   useEffect(() => {
-    const onStorage = (event) => {
-      if (event.key === ACCESS_KEY || event.key === null) {
-        setIsAuthenticated(isTokenValid(getAccessToken()));
-      }
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
+    const syncSession = () => setIsAuthenticated(isTokenValid(localStorage.getItem('access_token') ?? ''))
+    window.addEventListener('storage', syncSession)
+    return () => window.removeEventListener('storage', syncSession)
+  }, [])
 
-  const login = async (username, password) => {
-    await loginService(username, password);
-    setIsAuthenticated(true);
-  };
-
-  const logout = () => {
-    logoutService();
-    setIsAuthenticated(false);
-  };
-
-  return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const value = useMemo(() => ({ isAuthenticated, login, logout }), [isAuthenticated, login, logout])
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
+// oxlint-disable-next-line react/only-export-components
 export function useAuth() {
-  return useContext(AuthContext);
+  return useContext(AuthContext)
 }
