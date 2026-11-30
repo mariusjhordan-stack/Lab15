@@ -1,0 +1,190 @@
+{
+  "info": {
+    "name": "Lab 15 - Seguridad con JWT (Tecsup)",
+    "_postman_id": "a1b2c3d4-1515-4000-8000-lab15jwt0001",
+    "description": "Colección de pruebas para el Laboratorio 15: rutas pública y privada con Django REST Framework y SimpleJWT.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "demo",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "Demo12345!",
+      "type": "string"
+    },
+    {
+      "key": "access",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Ruta pública (GET /api/publico)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/publico",
+          "host": ["{{base_url}}"],
+          "path": ["api", "publico"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Ruta privada sin token (GET /api/privado)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/privado",
+          "host": ["{{base_url}}"],
+          "path": ["api", "privado"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. Obtener token JWT (POST /api/token/)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Respuesta 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const data = pm.response.json();",
+              "if (data.access) {",
+              "    pm.collectionVariables.set('access', data.access);",
+              "}",
+              "if (data.refresh) {",
+              "    pm.collectionVariables.set('refresh', data.refresh);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/token/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "token", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Ruta privada con Bearer {{access}}",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/privado",
+          "host": ["{{base_url}}"],
+          "path": ["api", "privado"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. Ruta privada con token alterado (401)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access}}alterado",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/privado",
+          "host": ["{{base_url}}"],
+          "path": ["api", "privado"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. Renovar token de acceso (POST /api/token/refresh/)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Respuesta 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const data = pm.response.json();",
+              "if (data.access) {",
+              "    pm.collectionVariables.set('access', data.access);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh\": \"{{refresh}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/token/refresh/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "token", "refresh", ""]
+        }
+      },
+      "response": []
+    }
+  ]
+}
